@@ -35,7 +35,13 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-        run: python main.py --via webhook
+        run: |
+          if [ -z "$WECOM_WEBHOOK_URL" ]; then
+            echo "::warning::未配置 WECOM_WEBHOOK_URL，本次只生成不推送（产物仍会作为 artifact 上传）"
+            python main.py --dry-run
+          else
+            python main.py --via webhook
+          fi
 
       - name: 上传日报（即使推送失败也保留产物）
         if: always()
