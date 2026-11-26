@@ -1,0 +1,95 @@
+{
+  "version": "1.1",
+  "timezone": "Pacific/Auckland",
+  "timezone_note": "GMT+13（新西兰夏令时）。日报按本地日期归档，每日 09:00 触发",
+  "sources": [
+    {
+      "id": "weibo",
+      "name": "微博热搜",
+      "tier": "国内",
+      "enabled": true,
+      "method": "html",
+      "primary": "https://www.rddh.cn/trending/weibo",
+      "fallback": [
+        "https://tunbang.com/",
+        "https://www.enlightent.cn/research/rank/weiboSearchRank"
+      ],
+      "limit": 10,
+      "note": "无官方免费热搜 API，只能读聚合站；主地址挂了自动切备用"
+    },
+    {
+      "id": "cn-news",
+      "name": "国内综合热榜",
+      "tier": "国内",
+      "enabled": true,
+      "method": "html",
+      "base": "https://www.rddh.cn/trending",
+      "endpoints": [
+        {"slug": "zhihu", "name": "知乎热榜"},
+        {"slug": "baidu", "name": "百度热搜"},
+        {"slug": "sina", "name": "新浪热点"},
+        {"slug": "toutiao", "name": "今日头条"}
+      ],
+      "per_platform": 4,
+      "note": "汇总页 ?category=all 是前端渲染，静态 HTML 没有条目；改为逐平台抓独立页面（服务端渲染）"
+    },
+    {
+      "id": "x-trends",
+      "name": "X 全球趋势",
+      "tier": "海外",
+      "enabled": true,
+      "method": "json-ld",
+      "base": "https://endless.app/radar/trends",
+      "regions": ["worldwide", "united-states", "united-kingdom"],
+      "limit": 10,
+      "note": "官方 API 已收费，改读第三方镜像的 JSON-LD；拿到主区即停止，避免刷屏"
+    },
+    {
+      "id": "world-rss",
+      "name": "国际媒体",
+      "tier": "海外",
+      "enabled": true,
+      "method": "rss",
+      "feeds": [
+        "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "https://www.aljazeera.com/xml/rss/all.xml",
+        "https://feeds.a.dj.com/rss/RSSWorldNews.xml",
+        "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+      ],
+      "per_feed": 4,
+      "note": "路透社首页对无头请求返回 401，故改用各媒体官方 RSS；字段稳定，不随改版失效"
+    },
+    {
+      "id": "hn",
+      "name": "Hacker News",
+      "tier": "科技",
+      "enabled": true,
+      "method": "html",
+      "primary": "https://news.ycombinator.com/",
+      "scan": 30,
+      "min_score": 100,
+      "limit": 8,
+      "note": "免费无鉴权，最省事的科技源；只取 100 分以上，避免小话题占版面"
+    }
+  ],
+  "output": {
+    "limits": {
+      "mustknow": 10,
+      "domestic": 8,
+      "world": 6,
+      "xtrend": 8,
+      "tech": 6,
+      "market": 5
+    },
+    "sections": {
+      "mustknow": "今日必看（每条附原文链接）",
+      "domestic": "国内热点",
+      "world": "海外局势",
+      "xtrend": "X 全球趋势",
+      "tech": "科技与 AI",
+      "market": "市场行情"
+    },
+    "wecom_format": "企业微信 markdown 不支持表格，必须转短行列表；禁止行首 # 与 >；单条上限 20480 字节，超限按章节拆分",
+    "x_trends_rule": "趋势栏禁止只罗列人名/缩写/hashtag。每个词须还原为事件；同一件事的多个词合并成一条；查不到就标注原因不明或剔除，禁止猜测"
+  }
+}

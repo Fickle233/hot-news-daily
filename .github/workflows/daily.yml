@@ -1,0 +1,46 @@
+name: daily-hot-news
+
+on:
+  schedule:
+    # 09:00 New Zealand (NZDT, GMT+13) == 20:00 UTC 前一天
+    # 新西兰冬季（NZST, GMT+12）会变成当地 08:00；要固定本地 9 点请改用系统 cron
+    - cron: "0 20 * * *"
+  workflow_dispatch: {}      # 支持手动触发，便于调试
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 跑单测（抓取前先保证逻辑没问题）
+        run: python -m unittest discover -s tests -t .
+
+      - name: 生成并推送日报
+        env:
+          WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+        run: python main.py --via webhook
+
+      - name: 上传日报（即使推送失败也保留产物）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hot-news-report
+          path: output/
+          retention-days: 14

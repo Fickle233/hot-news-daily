@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hotnews"
+version = "1.0.0"
+description = "多源热点新闻聚合 -> 分级排序 -> 生成日报 -> 推送企业微信"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+hotnews = "hotnews.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hotnews*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
