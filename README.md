@@ -41,8 +41,8 @@ X 全球趋势 → 科技与 AI → 市场行情 → 一句话总结，共 35～
 需要 Python 3.10+（用到 `zoneinfo`）。
 
 ```bash
-git clone <repo-url>
-cd 热点新闻汇总
+git clone https://github.com/Fickle233/hot-news-daily.git
+cd hot-news-daily
 
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
